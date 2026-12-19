@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173f63">
+<title>Enzio Official – Manajemen Pelanggan & Service AC</title>
+<style>
+:root{--green:#123b78;--green2:#1769c2;--bg:#f2f7fd;--ink:#17263b;--muted:#687b93;--line:#dce7f4;--white:#fff;--gold:#e9b949}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:white;padding:22px 18px 18px}
+.wrap{max-width:1000px;margin:auto}header .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.sub{font-size:12px;opacity:.8;margin-top:3px}
+.pill{border:1px solid #ffffff66;border-radius:20px;padding:6px 10px;font-size:11px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 12px 2px;background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+nav button{border:0;background:transparent;color:var(--muted);padding:10px 12px;border-radius:10px;white-space:nowrap;font-weight:650}
+nav button.active{background:#e7f0fc;color:var(--green)}
+main{max-width:1000px;margin:auto;padding:16px 14px 40px}
+h2{font-size:19px;margin:4px 0 14px}h3{font-size:15px;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.card,.panel{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 2px 8px #123b7808}
+.kicker{font-size:12px;color:var(--muted)}.metric{font-size:23px;font-weight:800;margin-top:5px}.green{color:var(--green2)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button,.btn{cursor:pointer}.primary{background:var(--green2);color:white;border:0;border-radius:10px;padding:11px 14px;font-weight:700}
+.secondary{background:#eaf2fc;color:var(--green);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:650}
+.danger{background:#fff0ef;color:#a3332b;border:1px solid #f2d5d2;border-radius:9px;padding:7px 10px}
+input,select,textarea{width:100%;border:1px solid #d6e0dc;border-radius:10px;padding:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+textarea{min-height:70px;resize:vertical}label{font-size:12px;color:var(--muted);display:block;margin:10px 0 5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.full{grid-column:1/-1}.hidden{display:none!important}
+.list{display:grid;gap:9px}.item{background:white;border:1px solid var(--line);border-radius:13px;padding:13px}
+.item strong{display:block}.meta{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.tag{display:inline-block;background:#e8f1fd;color:#1b5da8;border-radius:20px;padding:4px 8px;font-size:11px;margin:5px 4px 0 0}
+.search{margin:10px 0 12px}.empty{padding:25px;text-align:center;color:var(--muted);background:white;border:1px dashed #cbdcf0;border-radius:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650}
+.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:12px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.modal{position:fixed;inset:0;background:#071b17a8;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modal.show{display:flex}.sheet{background:white;border-radius:18px 18px 12px 12px;padding:18px;width:min(650px,100%);max-height:90vh;overflow:auto}
+.sheethead{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#eaf2fc;border-radius:50%;width:34px;height:34px;font-size:20px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+.invoice-items{display:grid;gap:8px;margin:6px 0 10px}.invoice-line{display:grid;grid-template-columns:minmax(120px,2fr) 72px 82px minmax(100px,1fr) 34px;gap:6px;align-items:end;background:#f4f8fc;border:1px solid var(--line);border-radius:10px;padding:8px}.invoice-line input,.invoice-line select{padding:9px 7px;font-size:13px}.invoice-line label{margin:0 0 4px;font-size:10px}.remove-line{height:38px;border:0;border-radius:8px;background:#fff0ef;color:#a3332b;font-weight:800}.billing-preview{background:#eaf2fc;color:#173f63;border-radius:10px;padding:12px;font-weight:750}
+@media(max-width:520px){.invoice-line{grid-template-columns:1fr 1fr 1fr}.invoice-line .line-name{grid-column:1/-1}.invoice-line .line-price{grid-column:1/3}.invoice-line .remove-line{grid-column:3;grid-row:2}}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}.modal{align-items:center}.sheet{border-radius:18px}.formgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.metric{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div><div class="brand">ENZIO OFFICIAL</div><div class="sub">Manajemen Pelanggan & Service AC</div></div><span class="pill">BUKU SERVICE DIGITAL</span></div></header>
+<nav id="nav">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="customers">Pelanggan</button><button data-tab="jobs">Pekerjaan</button><button data-tab="finance">Keuangan</button><button data-tab="reminders">Jadwal</button><button data-tab="tariffs">Daftar Tarif</button>
+</nav>
+<main>
+<section id="dashboard">
+<h2>Ringkasan usaha</h2>
+<div class="cards">
+<div class="card"><div class="kicker">Total pelanggan</div><div class="metric" id="mCustomers">0</div></div>
+<div class="card"><div class="kicker">Total pekerjaan</div><div class="metric" id="mJobs">0</div></div>
+<div class="card"><div class="kicker">Omzet bulan ini</div><div class="metric green" id="mRevenue">Rp0</div></div>
+<div class="card"><div class="kicker">Keuntungan bulan ini*</div><div class="metric green" id="mProfit">Rp0</div></div>
+</div>
+<div class="panel"><div class="row"><h3>Aktivitas terbaru</h3><button class="secondary" onclick="showTab('jobs')">Lihat semua</button></div><div id="recent" class="list"></div></div>
+<div class="actions"><button class="primary" onclick="openCustomer()">＋ Tambah pelanggan</button><button class="secondary" onclick="openJob()">＋ Catat pekerjaan</button></div>
+<p class="note">*Keuntungan dihitung dari pendapatan pekerjaan dikurangi modal yang dicatat. Pastikan modal diisi agar hasilnya lebih akurat.</p>
+</section>
+<section id="customers" class="hidden">
+<div class="row"><h2>Data pelanggan</h2><button class="primary" onclick="openCustomer()">＋ Tambah</button></div>
+<input class="search" id="customerSearch" placeholder="Cari nama, nomor HP, atau alamat..." oninput="renderCustomers()">
+<div id="customerList" class="list"></div>
+</section>
+<section id="jobs" class="hidden">
+<div class="row"><h2>Riwayat pekerjaan</h2><button class="primary" onclick="openJob()">＋ Catat</button></div>
+<input class="search" id="jobSearch" placeholder="Cari pelanggan atau jenis pekerjaan..." oninput="renderJobs()">
+<div id="jobList" class="list"></div>
+</section>
+<section id="finance" class="hidden">
+<h2>Rekap keuangan</h2>
+<div class="cards">
+<div class="card"><div class="kicker">Pendapatan tercatat</div><div class="metric green" id="fRevenue">Rp0</div></div>
+<div class="card"><div class="kicker">Modal tercatat</div><div class="metric" id="fCost">Rp0</div></div>
+<div class="card"><div class="kicker">Keuntungan kotor</div><div class="metric green" id="fProfit">Rp0</div></div>
+<div class="card"><div class="kicker">Pekerjaan selesai</div><div class="metric" id="fCount">0</div></div>
+</div>
+<div class="panel"><div class="row"><h3>Ringkasan per bulan</h3><button class="secondary" onclick="exportCSV()">Ekspor CSV</button></div><div class="tablewrap"><table><thead><tr><th>Bulan</th><th>Pendapatan</th><th>Modal</th><th>Selisih</th></tr></thead><tbody id="financeRows"></tbody></table></div></div>
+</section>
+<section id="tariffs" class="hidden">
+<div class="row"><h2>Daftar tarif pekerjaan</h2><button class="primary" onclick="openTariffEditor()">＋ Tambah tarif</button></div>
+<p class="note">Harga dari daftar ini akan otomatis masuk saat item dipilih di nota, tetapi tetap bisa diedit. Tarif cuci premium dihitung Rp50.000 di atas cuci biasa.</p>
+<div class="tablewrap"><table><thead><tr><th>Kategori</th><th>Nama item</th><th>Satuan</th><th>Tarif</th><th>Aksi</th></tr></thead><tbody id="tariffRows"></tbody></table></div>
+</section>
+<section id="reminders" class="hidden">
+<h2>Follow-up pelanggan</h2>
+<p class="note">Daftar diurutkan dari tanggal terdekat. Pengingat khusus akan muncul 2 hari sebelum tanggal follow-up, selama aplikasi dibuka dan izin notifikasi tersedia.</p>
+<div class="actions"><button class="primary" onclick="enableFollowupNotifications()">Aktifkan notifikasi follow-up</button></div>
+<div id="notificationStatus" class="note"></div>
+<h3>Perlu di-follow-up (H-2)</h3>
+<div id="followupDueList" class="list"></div>
+<h3>Jadwal terdekat</h3>
+<div id="reminderList" class="list"></div>
+</section>
+<div class="panel" style="margin-top:18px">
+<h3>Cadangan data</h3><p class="note">Data tersimpan di browser/perangkat ini. Ekspor cadangan secara berkala agar data aman saat ganti HP atau membersihkan data browser.</p>
+<div class="actions"><button class="secondary" onclick="backup()">Unduh backup data</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Pulihkan backup</button><input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restore(event)"></div>
+<p class="note">Untuk memakai seperti aplikasi, buka file ini di Chrome lalu pilih menu ⋮ → Tambahkan ke layar utama. Data tidak otomatis tersinkron ke HP lain.</p>
+</div>
+</main>
+<footer>ENZIO OFFICIAL · Catatan service AC</footer>
+
+<div class="modal" id="customerModal"><div class="sheet">
+<div class="sheethead"><h3 id="customerTitle">Tambah pelanggan</h3><button class="close" onclick="closeModal('customerModal')">×</button></div>
+<form id="customerForm"><input type="hidden" id="cId">
+<div class="formgrid">
+<div><label>Nama pelanggan *</label><input id="cName" required placeholder="Nama lengkap"></div>
+<div><label>Nomor WhatsApp *</label><input id="cPhone" required inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+<div class="full"><label>Alamat lengkap *</label><textarea id="cAddress" required placeholder="Jalan, kelurahan, patokan..."></textarea></div>
+<div><label>Catatan</label><input id="cNote" placeholder="Misalnya: rumah / toko"></div>
+</div><div class="actions"><button class="primary" type="submit">Simpan pelanggan</button></div></form>
+</div></div>
+<div class="modal" id="jobModal"><div class="sheet">
+<div class="sheethead"><h3>Catat pekerjaan AC</h3><button class="close" onclick="closeModal('jobModal')">×</button></div>
+<form id="jobForm"><div class="formgrid">
+<div class="full"><label>Pelanggan *</label><select id="jCustomer" required></select></div>
+<div><label>Tanggal pekerjaan *</label><input type="date" id="jDate" required></div>
+<div><label>Status</label><select id="jStatus"><option>Selesai</option><option>Dalam proses</option><option>Menunggu sparepart</option></select></div>
+<div><label>Jenis pekerjaan *</label><select id="jType"><option>Cuci AC</option><option>Tambah freon</option><option>Vakum</option><option>Flushing</option><option>Instalasi AC</option><option>Perbaikan / service</option><option>Pengecekan</option><option>Lainnya</option></select></div>
+<div><label>Merek AC</label><input id="jBrand" placeholder="Daikin, LG, Panasonic..."></div>
+<div><label>Kapasitas</label><select id="jPK"><option>1/2 PK</option><option>3/4 PK</option><option>1 PK</option><option>1.5 PK</option><option>2 PK</option><option>2.5 PK</option><option>3 PK</option><option>Tidak diketahui</option></select></div>
+<div><label>Jumlah unit</label><input id="jUnits" type="number" min="1" value="1"></div>
+<div><label>Modal / material (Rp)</label><input id="jCost" type="number" min="0" value="0" placeholder="25000"></div>
+<div><label>Tanggal follow-up / service berikutnya</label><input id="jNext" type="date"></div>
+<div class="full">
+<label>Rincian pekerjaan nota *</label>
+<div id="invoiceItems" class="invoice-items"></div>
+<button type="button" class="secondary" onclick="addInvoiceItem()">＋ Tambah item pekerjaan</button>
+</div>
+<div><label>Jenis diskon</label><select id="jDiscountType"><option value="amount">Nominal (Rp)</option><option value="percent">Persentase (%)</option></select></div>
+<div><label>Diskon</label><input id="jDiscountValue" type="number" min="0" value="0" placeholder="0"></div>
+<div class="full billing-preview" id="billingPreview">Subtotal Rp0 · Diskon Rp0 · Grand Total Rp0</div>
+<div><label>Garansi</label><select id="jWarranty"><option value="none">Tidak ada garansi</option><option value="yes">Ada garansi</option></select></div>
+<div><label>Durasi garansi (hari)</label><input id="jWarrantyDays" type="number" min="1" value="30"></div>
+<div class="full"><label>Keterangan garansi</label><input id="jWarrantyNote" placeholder="Contoh: Garansi pengerjaan 30 hari sejak tanggal pekerjaan"></div>
+<div class="full"><label>Catatan tambahan</label><textarea id="jNotes" placeholder="Contoh: ditemukan kebocoran pada sambungan pipa..."></textarea></div>
+</div><div class="actions"><button class="primary" type="submit">Simpan pekerjaan</button></div></form>
+</div></div>
+<div class="modal" id="tariffModal"><div class="sheet">
+<div class="sheethead"><h3 id="tariffTitle">Tambah tarif</h3><button class="close" onclick="closeModal('tariffModal')">×</button></div>
+<form id="tariffForm"><input type="hidden" id="tId"><div class="formgrid">
+<div><label>Kategori</label><select id="tCategory"><option>Cuci & perawatan</option><option>Bongkar & pasang</option><option>Freon</option><option>Pengecekan & perbaikan</option><option>Sparepart & material</option><option>Kelistrikan</option></select></div>
+<div><label>Nama item *</label><input id="tName" required placeholder="Contoh: Cuci AC biasa 0,5–1 PK"></div>
+<div><label>Satuan</label><input id="tUnit" value="unit"></div><div><label>Tarif (Rp)</label><input id="tPrice" type="number" min="0" value="0"></div>
+</div><div class="actions"><button class="primary" type="submit">Simpan tarif</button></div></form></div></div>
+<script>
+const KEY='enzio_official_ac_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"jobs":[]}');
+db.customers ||= []; db.jobs ||= []; db.tariffs ||= [
+ {id:'tariff-clean-regular',category:'Cuci & perawatan',name:'Cuci AC biasa 0,5–1 PK',unit:'unit',price:100000},
+ {id:'tariff-clean-premium',category:'Cuci & perawatan',name:'Cuci AC premium 0,5–1 PK',unit:'unit',price:150000},
+ ...['Cuci AC biasa 1,5 PK','Cuci AC biasa 2 PK','Cuci AC premium 1,5 PK','Cuci AC premium 2 PK','Cuci AC inverter','Cuci AC indoor saja','Cuci AC outdoor saja','General cleaning AC','Bongkar AC','Pasang AC baru','Pasang AC bekas','Bongkar pasang AC','Relokasi AC','Pasang bracket outdoor','Pasang pipa AC','Tambah / isi freon R22','Tambah / isi freon R32','Tambah / isi freon R410A','Pengecekan AC','Cek kebocoran freon','Perbaikan kebocoran freon','Las pipa AC','Flushing AC','Vakum AC','Vakum + flushing','Flaring pipa','Ganti pentil freon','Ganti kapasitor','Ganti thermistor','Ganti motor fan indoor','Ganti motor fan outdoor','Perbaikan / ganti modul PCB','Kabel NYM','Pipa AC','Duct tape','Bracket AC','Drain hose','Isolasi pipa','Instalasi kabel AC','Tambah jalur listrik AC','Perbaikan kabel AC','Pasang MCB','Ganti stop kontak'].map((name,i)=>({id:'tariff-default-'+i,category:({ 'Bongkar AC':'Bongkar & pasang','Pasang AC baru':'Bongkar & pasang','Pasang AC bekas':'Bongkar & pasang','Bongkar pasang AC':'Bongkar & pasang','Relokasi AC':'Bongkar & pasang','Pasang bracket outdoor':'Bongkar & pasang','Pasang pipa AC':'Bongkar & pasang','Tambah / isi freon R22':'Freon','Tambah / isi freon R32':'Freon','Tambah / isi freon R410A':'Freon','Pengecekan AC':'Pengecekan & perbaikan','Cek kebocoran freon':'Pengecekan & perbaikan','Perbaikan kebocoran freon':'Pengecekan & perbaikan','Las pipa AC':'Pengecekan & perbaikan','Flushing AC':'Pengecekan & perbaikan','Vakum AC':'Pengecekan & perbaikan','Vakum + flushing':'Pengecekan & perbaikan','Flaring pipa':'Pengecekan & perbaikan','Ganti pentil freon':'Pengecekan & perbaikan','Ganti kapasitor':'Sparepart & material','Ganti thermistor':'Sparepart & material','Ganti motor fan indoor':'Sparepart & material','Ganti motor fan outdoor':'Sparepart & material','Perbaikan / ganti modul PCB':'Sparepart & material','Kabel NYM':'Sparepart & material','Pipa AC':'Sparepart & material','Duct tape':'Sparepart & material','Bracket AC':'Sparepart & material','Drain hose':'Sparepart & material','Isolasi pipa':'Sparepart & material','Instalasi kabel AC':'Kelistrikan','Tambah jalur listrik AC':'Kelistrikan','Perbaikan kabel AC':'Kelistrikan','Pasang MCB':'Kelistrikan','Ganti stop kontak':'Kelistrikan'}[name]||'Cuci & perawatan'),name,unit:'unit',price:0}))
+ ];
+const rupiah=n=>'Rp'+Math.round(Number(n||0)).toLocaleString('id-ID');
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const monthKey=d=>(d||'').slice(0,7);
+const dateFmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function showTab(t){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById(t).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='customers')renderCustomers();if(t==='jobs')renderJobs();if(t==='finance')renderFinance();if(t==='reminders')renderReminders();if(t==='tariffs')renderTariffs()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function openCustomer(c){document.getElementById('customerForm').reset();document.getElementById('cId').value=c?.id||'';document.getElementById('customerTitle').textContent=c?'Edit pelanggan':'Tambah pelanggan';if(c){cName.value=c.name;cPhone.value=c.phone;cAddress.value=c.address;cNote.value=c.note||''}document.getElementById('customerModal').classList.add('show')}
+function openJob(){
+ if(!db.customers.length){alert('Tambahkan data pelanggan terlebih dahulu.');showTab('customers');return}
+ jCustomer.innerHTML=db.customers.map(c=>`<option value="${c.id}">${esc(c.name)} — ${esc(c.phone)}</option>`).join('');
+ jDate.value=today();jNext.value='';jCost.value='0';jUnits.value='1';jNotes.value='';
+ jDiscountType.value='amount';jDiscountValue.value='0';jWarranty.value='none';jWarrantyDays.value='30';jWarrantyNote.value='';
+ invoiceItems.innerHTML='';addInvoiceItem();updateBillingPreview();
+ document.getElementById('jobModal').classList.add('show');
+}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+customerForm.onsubmit=e=>{e.preventDefault();let id=cId.value||('C'+Date.now());let c={id,name:cName.value.trim(),phone:cPhone.value.trim(),address:cAddress.value.trim(),note:cNote.value.trim()};let i=db.customers.findIndex(x=>x.id===id);if(i>=0)db.customers[i]=c;else db.customers.push(c);closeModal('customerModal');save()};
+function addInvoiceItem(data={}) {
+ const div=document.createElement('div');div.className='invoice-line';
+ const options=db.tariffs.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.price?` — ${rupiah(t.price)}`:' — atur tarif'}</option>`).join('');
+ div.innerHTML=`<div class="line-name"><label>Pilih item pekerjaan / material</label><select class="li-preset"><option value="">Pilih dari daftar tarif…</option>${options}<option value="__custom">＋ Item manual / lainnya</option></select><input class="li-name" placeholder="Nama item manual" value="${esc(data.name||'')}" style="margin-top:5px"></div>
+ <div><label>Qty</label><input class="li-qty" type="number" min="0.01" step="0.01" value="${data.qty??1}"></div>
+ <div><label>Satuan</label><input class="li-unit" value="${esc(data.unit||'unit')}" placeholder="unit"></div>
+ <div class="line-price"><label>Harga satuan (Rp)</label><input class="li-price" type="number" min="0" step="1" value="${data.price??''}" placeholder="100000"></div>
+ <button type="button" class="remove-line" title="Hapus item">×</button>`;
+ const preset=div.querySelector('.li-preset');
+ if(data.tariffId) preset.value=data.tariffId;
+ if(data.name && !data.tariffId) preset.value='__custom';
+ preset.addEventListener('change',()=>{const t=db.tariffs.find(x=>x.id===preset.value);if(t){div.querySelector('.li-name').value=t.name;div.querySelector('.li-unit').value=t.unit||'unit';div.querySelector('.li-price').value=t.price||0;}else if(preset.value==='__custom'){div.querySelector('.li-name').value='';div.querySelector('.li-price').value='';}updateBillingPreview()});
+ div.querySelectorAll('input').forEach(el=>el.addEventListener('input',updateBillingPreview));
+ div.querySelector('.remove-line').onclick=()=>{div.remove();if(!invoiceItems.children.length)addInvoiceItem();updateBillingPreview()};
+ invoiceItems.appendChild(div);
+}
+function readInvoiceItems(){
+ return [...invoiceItems.querySelectorAll('.invoice-line')].map(el=>({name:el.querySelector('.li-name').value.trim(),tariffId:el.querySelector('.li-preset').value,qty:Number(el.querySelector('.li-qty').value||0),unit:el.querySelector('.li-unit').value.trim()||'unit',price:Number(el.querySelector('.li-price').value||0)})).filter(x=>x.name);
+}
+function calculateBilling(items, type, value){
+ const subtotal=items.reduce((a,x)=>a+x.qty*x.price,0);
+ const raw=Number(value||0);const discount=Math.min(subtotal,Math.max(0,type==='percent'?subtotal*Math.min(raw,100)/100:raw));
+ return {subtotal,discount,grandTotal:Math.max(0,subtotal-discount)};
+}
+function updateBillingPreview(){
+ const items=readInvoiceItems();const b=calculateBilling(items,jDiscountType.value,jDiscountValue.value);
+ billingPreview.textContent=`Subtotal ${rupiah(b.subtotal)} · Diskon ${rupiah(b.discount)} · Grand Total ${rupiah(b.grandTotal)}`;
+}
+jDiscountType.addEventListener('change',updateBillingPreview);jDiscountValue.addEventListener('input',updateBillingPreview);
+jobForm.onsubmit=e=>{
+ e.preventDefault();let c=db.customers.find(x=>x.id===jCustomer.value);if(!c)return;
+ const items=readInvoiceItems();if(!items.length){alert('Isi minimal satu item pekerjaan.');return}
+ const b=calculateBilling(items,jDiscountType.value,jDiscountValue.value);
+ if(b.subtotal<=0){alert('Masukkan harga satuan lebih dari Rp0.');return}
+ const id='J'+Date.now();
+ db.jobs.unshift({id,invoiceNo:nextInvoiceNo(),customerId:c.id,date:jDate.value,status:jStatus.value,type:jType.value,brand:jBrand.value.trim(),pk:jPK.value,units:Number(jUnits.value||1),revenue:b.grandTotal,subtotal:b.subtotal,discountType:jDiscountType.value,discountValue:Number(jDiscountValue.value||0),discount:b.discount,cost:Number(jCost.value||0),next:jNext.value,items, warranty:jWarranty.value==='yes'?{enabled:true,days:Number(jWarrantyDays.value||30),note:jWarrantyNote.value.trim()}: {enabled:false,days:0,note:''},notes:jNotes.value.trim()});
+ closeModal('jobModal');save();
+};
+function nextInvoiceNo(){
+ const ymd=today().replaceAll('-','');
+ const prefix='ENZ-'+ymd+'-';
+ const key='enzio_invoice_seq_'+ymd;
+ const previous=Number(localStorage.getItem(key)||0);
+ const existing=db.jobs.reduce((max,j)=>{
+   const n=String(j.invoiceNo||'').startsWith(prefix)?Number(String(j.invoiceNo).slice(prefix.length))||0:0;
+   return Math.max(max,n);
+ },0);
+ const seq=Math.max(previous,existing)+1;
+ localStorage.setItem(key,String(seq));
+ return prefix+String(seq).padStart(3,'0');
+}
+function customerName(id){return db.customers.find(c=>c.id===id)?.name||'Pelanggan dihapus'}
+function renderCustomers(){let q=(customerSearch.value||'').toLowerCase();let a=db.customers.filter(c=>(c.name+' '+c.phone+' '+c.address).toLowerCase().includes(q));customerList.innerHTML=a.length?a.map(c=>`<div class="item"><div class="row"><strong>${esc(c.name)}</strong><button class="secondary" onclick="openCustomer(db.customers.find(x=>x.id==='${c.id}'))">Edit</button></div><div class="meta">☎ ${esc(c.phone)}<br>⌖ ${esc(c.address)}${c.note?'<br>'+esc(c.note):''}</div><div class="actions"><button class="secondary" onclick="openJobFor('${c.id}')">＋ Catat pekerjaan</button><button class="danger" onclick="deleteCustomer('${c.id}')">Hapus</button></div></div>`).join(''):'<div class="empty">Belum ada pelanggan. Tekan “Tambah” untuk mulai.</div>'}
+function openJobFor(id){openJob();jCustomer.value=id}
+function deleteCustomer(id){if(!confirm('Hapus pelanggan? Riwayat pekerjaannya tetap disimpan.'))return;db.customers=db.customers.filter(c=>c.id!==id);save()}
+function jobCard(j){return `<div class="item"><div class="row"><strong>${esc(customerName(j.customerId))}</strong><span class="tag">${esc(j.status)}</span></div><div class="meta">${j.invoiceNo?`No. Nota ${esc(j.invoiceNo)} · `:''}${dateFmt(j.date)} · ${esc(j.type)} · ${esc(j.brand||'Merek tidak dicatat')} ${esc(j.pk||'')} · ${j.units||1} unit</div><div class="row" style="margin-top:8px"><b>${rupiah(j.revenue)}</b><span class="meta">Modal ${rupiah(j.cost)} · Selisih ${rupiah(j.revenue-j.cost)}</span></div>${j.notes?`<div class="meta">${esc(j.notes)}</div>`:''}${j.next?`<div class="meta">Jadwal berikutnya: ${dateFmt(j.next)}</div>`:''}<div class="actions"><button class="secondary" onclick="printReceipt('${j.id}')">Cetak nota PDF</button><button class="danger" onclick="deleteJob('${j.id}')">Hapus catatan</button></div></div>`}
+function renderJobs(){let q=(jobSearch.value||'').toLowerCase();let a=db.jobs.filter(j=>(customerName(j.customerId)+' '+j.type+' '+j.brand+' '+j.notes).toLowerCase().includes(q));jobList.innerHTML=a.length?a.map(jobCard).join(''):'<div class="empty">Belum ada pekerjaan yang dicatat.</div>'}
+function deleteJob(id){if(!confirm('Hapus catatan pekerjaan ini?'))return;db.jobs=db.jobs.filter(j=>j.id!==id);save()}
+
+function printReceipt(id){
+ const j=db.jobs.find(x=>x.id===id);if(!j)return;
+ const c=db.customers.find(x=>x.id===j.customerId)||{};
+ const safe=v=>esc(v||'-');
+ let rows=[];
+ if(Array.isArray(j.items)&&j.items.length){
+   rows=j.items.map(line=>{
+     if(typeof line==='object')return {name:line.name||'-',qty:Number(line.qty||1),unit:line.unit||'unit',price:Number(line.price||0)};
+     return {name:String(line),qty:1,unit:'unit',price:0};
+   });
+ }else rows=[{name:j.type+(j.pk?' '+j.pk:''),qty:Number(j.units||1),unit:'unit',price:Number(j.revenue||0)}];
+ const subtotal=Number(j.subtotal??rows.reduce((a,r)=>a+r.qty*r.price,0));
+ const discount=Number(j.discount??0);
+ const grandTotal=Number(j.revenue??Math.max(0,subtotal-discount));
+ const warranty=j.warranty?.enabled?`<span class="warranty-days">Garansi ${Number(j.warranty.days||30)} hari</span><br><span class="warranty-note">${safe(j.warranty.note||'Sejak tanggal pengerjaan')}</span>`:'<span class="warranty-note">Tidak ada garansi</span>';
+ const invoiceNo=j.invoiceNo||('ENZ-'+(j.date||today()).replaceAll('-','')+'-'+String(db.jobs.indexOf(j)+1).padStart(3,'0'));
+ const w=window.open('','_blank');
+ if(!w){alert('Izinkan pop-up di Chrome untuk mencetak nota.');return}
+ w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rincian Biaya Pekerjaan AC - ${safe(c.name)}</title>
+ <style>
+ @page{size:A4 portrait;margin:12mm}
+ *{box-sizing:border-box}
+ html,body{margin:0;padding:0;background:#fff;color:#202a33;font-family:Arial,Helvetica,sans-serif}
+ body{font-size:10.5pt;line-height:1.35}
+ .receipt{width:100%;min-height:0;margin:0 auto;display:flex;flex-direction:column}
+ .head{text-align:center;padding:0 0 12px;border-bottom:3px solid #24577c}
+ .brand{font-size:25pt;font-weight:800;letter-spacing:.2px;color:#24577c}
+ .tagline{font-size:11pt;color:#555;margin-top:2px}
+ .contact{font-size:9.5pt;color:#555;line-height:1.4}
+ h1{text-align:center;color:#24577c;font-size:17pt;margin:12px 0 14px}
+ .customer-block{display:flex;justify-content:space-between;gap:12px;margin-bottom:15px;font-size:10.5pt}
+ .customer{font-weight:700}.meta{text-align:right;color:#444;font-size:9.5pt}
+ .caption{text-align:center;font-style:italic;color:#45657c;margin:0 0 7px;font-size:10.5pt}
+ table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt}
+ th{background:#e8f0f7;color:#111;padding:8px 6px;border:1px solid #b8c9d7;text-align:center;font-weight:700}
+ td{padding:7px 6px;border:1px solid #cbd7e1;background:#f0f5fa;overflow-wrap:anywhere}
+ td:nth-child(1),td:nth-child(3){text-align:center}
+ td:nth-child(4),td:nth-child(5){text-align:right;white-space:nowrap}
+ .totals{width:48%;margin:15px 0 16px auto;font-weight:700}
+ .totals td{padding:8px 9px;color:#214766}
+  .totals tr:last-child td{background:#eaf2fc;color:#214766;font-size:11pt}
+ .discount td{background:#fff;color:#a3332b}
+ .payment{margin-top:4px;line-height:1.45;font-size:9.5pt}
+ .payment b{display:block;color:#24577c;font-size:11pt;margin-bottom:3px}
+  .bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;padding-top:52px;gap:20px;font-size:9.5pt}
+ .signature{line-height:1.45;transform:translateY(8px)}
+ .warranty{text-align:right;max-width:55%;font-weight:400;color:#222;font-style:italic}
+ .warranty .warranty-days{color:#c62828;font-style:normal;font-weight:700}
+ .warranty .warranty-note{color:#222;font-style:italic;font-weight:400}
+ .actions{text-align:center;margin:15px auto}.actions button{background:#24577c;color:white;border:0;border-radius:5px;padding:10px 18px;font-weight:700}
+ @media screen{body{padding:18px;background:#edf2f7}.receipt{max-width:800px;min-height:1050px;background:white;padding:38px;box-shadow:0 2px 12px #0001}.actions{max-width:800px}}
+ @media print{body{padding:0;background:#fff}.receipt{min-height:0;padding:0;box-shadow:none}.actions{display:none}}
+ tr{break-inside:avoid;page-break-inside:avoid}
+ </style></head><body><div class="receipt">
+ <div class="head"><div class="brand">ENZIO OFFICIAL</div><div class="tagline">SERVICE &amp; INSTALASI • AC • LISTRIK</div><div class="contact">WhatsApp: 08981799966<br>Jl. Letjen TNI ZA Maulani RT.23 No.08 Sungai Nangka, Balikpapan Selatan</div></div>
+ <div class="customer-block"><div><div class="customer">${safe(c.address)}</div><div>${safe(c.name)} · WA: ${safe(c.phone)}</div></div><div class="meta"><b>No. Nota: ${safe(invoiceNo)}</b><br>Tanggal: ${safe(dateFmt(j.date))}</div></div>
+ <div class="caption">Rincian Biaya Pekerjaan</div>
+ <table><thead><tr><th style="width:7%">NO</th><th style="width:39%">ITEM</th><th style="width:13%">QTY</th><th style="width:20%">HARGA SATUAN</th><th style="width:21%">TOTAL</th></tr></thead><tbody>
+ ${rows.map((r,i)=>`<tr><td>${i+1}.</td><td>${safe(r.name)}</td><td>${r.qty} ${safe(r.unit)}</td><td>${rupiah(r.price)}</td><td>${rupiah(r.qty*r.price)}</td></tr>`).join('')}
+ </tbody></table>
+ <table class="totals"><tr><td>SUBTOTAL</td><td>${rupiah(subtotal)}</td></tr>${discount>0?`<tr class="discount"><td>DISKON${j.discountType==='percent'?` (${Number(j.discountValue||0)}%)`:''}</td><td>- ${rupiah(discount)}</td></tr>`:''}<tr><td>GRAND TOTAL</td><td>${rupiah(grandTotal)}</td></tr></table>
+ <div class="payment"><b>Catatan Pembayaran</b>Transfer / Cash / QRIS<br>Pembayaran dapat dilakukan saat pengerjaan.<br>Terima kasih atas kepercayaan Anda.</div>
+ <div class="bottom"><div class="signature"><b>ENZIO OFFICIAL</b><br>Service &amp; Instalasi</div><div class="warranty">${warranty}</div></div>
+ </div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button></div></body></html>`);
+ w.document.close();
+}
+function dayDifference(dateStr){
+ const a=new Date(today()+'T00:00:00');const b=new Date(dateStr+'T00:00:00');
+ return Math.round((b-a)/86400000);
+}
+function reminderCard(j, showCountdown=true){
+ const c=db.customers.find(x=>x.id===j.customerId)||{};
+ const diff=dayDifference(j.next);
+ const label=diff<0?`Terlambat ${Math.abs(diff)} hari`:diff===0?'Hari ini':`Dalam ${diff} hari`;
+ return `<div class="item"><div class="row"><strong>${esc(c.name||'Pelanggan')}</strong><span class="tag">${dateFmt(j.next)}${showCountdown?' · '+label:''}</span></div><div class="meta">${esc(j.type||'Service AC')} · ${esc(j.brand||'AC')} · ${esc(j.pk||'')}<br>WA: ${esc(c.phone||'-')}<br>${esc(c.address||'')}<br>No. Nota: ${esc(j.invoiceNo||'-')}</div></div>`;
+}
+function renderReminders(){
+ const a=db.jobs.filter(j=>j.next).sort((x,y)=>x.next.localeCompare(y.next));
+ const due=a.filter(j=>dayDifference(j.next)===2);
+ followupDueList.innerHTML=due.length?due.map(j=>reminderCard(j)).join(''):'<div class="empty">Belum ada follow-up yang jatuh tempo H-2.</div>';
+ reminderList.innerHTML=a.length?a.map(j=>reminderCard(j)).join(''):'<div class="empty">Belum ada jadwal. Isi tanggal follow-up saat mencatat pekerjaan.</div>';
+ const status=document.getElementById('notificationStatus');
+ if(status) status.textContent=('Notification' in window)?(Notification.permission==='granted'?'Notifikasi browser aktif. Pengingat diperiksa saat aplikasi dibuka.':Notification.permission==='denied'?'Izin notifikasi ditolak. Aktifkan dari pengaturan situs Chrome.':'Notifikasi belum diaktifkan.'):'Browser ini tidak mendukung notifikasi. Daftar follow-up tetap bisa dilihat di aplikasi.';
+}
+async function enableFollowupNotifications(){
+ if(!('Notification' in window)){alert('Browser ini tidak mendukung notifikasi. Gunakan daftar Follow-up di aplikasi.');return}
+ try{
+  const permission=await Notification.requestPermission();
+  renderReminders();
+  if(permission==='granted'){alert('Notifikasi diizinkan. Pengingat H-2 akan diperiksa ketika aplikasi dibuka.');checkFollowupNotifications()}
+  else alert('Izin notifikasi belum diberikan. Kamu tetap bisa melihat jadwal follow-up di aplikasi.');
+ }catch(e){alert('Notifikasi tidak tersedia pada browser ini.')}
+}
+function checkFollowupNotifications(){
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ const due=db.jobs.filter(j=>j.next&&dayDifference(j.next)===2);
+ const stamp=today();
+ due.forEach(j=>{
+  const key='enzio_followup_notified_'+j.id+'_'+stamp;
+  if(localStorage.getItem(key))return;
+  const c=db.customers.find(x=>x.id===j.customerId)||{};
+  try{
+   new Notification('Follow-up Enzio Official',{body:`2 hari lagi: ${c.name||'Pelanggan'} · ${c.phone||''} · ${dateFmt(j.next)}`});
+   localStorage.setItem(key,'1');
+  }catch(e){}
+ });
+}
+function renderFinance(){let rev=db.jobs.reduce((s,j)=>s+j.revenue,0),cost=db.jobs.reduce((s,j)=>s+j.cost,0);fRevenue.textContent=rupiah(rev);fCost.textContent=rupiah(cost);fProfit.textContent=rupiah(rev-cost);fCount.textContent=db.jobs.filter(j=>j.status==='Selesai').length;let m={};db.jobs.forEach(j=>{let k=monthKey(j.date);if(!m[k])m[k]={r:0,c:0};m[k].r+=j.revenue;m[k].c+=j.cost});financeRows.innerHTML=Object.keys(m).sort().reverse().map(k=>`<tr><td>${esc(k)}</td><td>${rupiah(m[k].r)}</td><td>${rupiah(m[k].c)}</td><td>${rupiah(m[k].r-m[k].c)}</td></tr>`).join('')||'<tr><td colspan="4">Belum ada transaksi</td></tr>'}
+function renderDashboard(){let now=monthKey(today()),jobs=db.jobs.filter(j=>monthKey(j.date)===now),r=jobs.reduce((s,j)=>s+j.revenue,0),c=jobs.reduce((s,j)=>s+j.cost,0);mCustomers.textContent=db.customers.length;mJobs.textContent=db.jobs.length;mRevenue.textContent=rupiah(r);mProfit.textContent=rupiah(r-c);recent.innerHTML=db.jobs.slice(0,4).map(jobCard).join('')||'<div class="empty">Belum ada aktivitas. Tambahkan pelanggan dan catat pekerjaan pertama.</div>'}
+
+function renderTariffs(){tariffRows.innerHTML=db.tariffs.map(t=>`<tr><td>${esc(t.category)}</td><td>${esc(t.name)}</td><td>${esc(t.unit||'unit')}</td><td>${rupiah(t.price)}</td><td><button class="secondary" onclick="editTariff('${t.id}')">Edit</button> <button class="danger" onclick="deleteTariff('${t.id}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5">Belum ada tarif.</td></tr>'}
+function openTariffEditor(t){tariffForm.reset();tId.value=t?.id||'';tariffTitle.textContent=t?'Edit tarif':'Tambah tarif';tCategory.value=t?.category||'Cuci & perawatan';tName.value=t?.name||'';tUnit.value=t?.unit||'unit';tPrice.value=t?.price??0;tariffModal.classList.add('show')}
+function editTariff(id){openTariffEditor(db.tariffs.find(t=>t.id===id))}
+function deleteTariff(id){if(!confirm('Hapus item tarif ini?'))return;db.tariffs=db.tariffs.filter(t=>t.id!==id);save()}
+tariffForm.onsubmit=e=>{e.preventDefault();const id=tId.value||('T'+Date.now());const item={id,category:tCategory.value,name:tName.value.trim(),unit:tUnit.value.trim()||'unit',price:Number(tPrice.value||0)};const i=db.tariffs.findIndex(t=>t.id===id);if(i>=0)db.tariffs[i]=item;else db.tariffs.push(item);closeModal('tariffModal');save()};
+
+function renderAll(){renderDashboard();if(!customers.classList.contains('hidden'))renderCustomers();if(!jobs.classList.contains('hidden'))renderJobs();if(!finance.classList.contains('hidden'))renderFinance();if(!reminders.classList.contains('hidden'))renderReminders();if(!tariffs.classList.contains('hidden'))renderTariffs()}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-enzio-official.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.customers)||!Array.isArray(x.jobs))throw 0;if(confirm('Pulihkan backup? Data saat ini akan diganti.')){db=x;save();alert('Backup berhasil dipulihkan.')}}catch(_){alert('File backup tidak valid.')}e.target.value=''};r.readAsText(f)}
+function exportCSV(){let rows=[['No Nota','Tanggal','Pelanggan','WhatsApp','Jenis','Merek','PK','Unit','Subtotal','Diskon','Pendapatan','Modal','Selisih','Status','Jadwal berikutnya','Catatan'],...db.jobs.map(j=>[j.invoiceNo,j.date,customerName(j.customerId),db.customers.find(c=>c.id===j.customerId)?.phone,j.type,j.brand,j.pk,j.units,j.subtotal,j.discount,j.revenue,j.cost,j.revenue-j.cost,j.status,j.next,j.notes])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='rekap-pekerjaan-enzio.csv';a.click();URL.revokeObjectURL(a.href)}
+renderAll();
+checkFollowupNotifications();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkFollowupNotifications()});
+</script>
+</body></html>
