@@ -236,7 +236,6 @@ function deleteJob(id){if(!confirm('Hapus catatan pekerjaan ini?'))return;db.job
 function printReceipt(id){
  const j=db.jobs.find(x=>x.id===id);if(!j)return;
  const c=db.customers.find(x=>x.id===j.customerId)||{};
- const safe=v=>esc(v||'-');
  let rows=[];
  if(Array.isArray(j.items)&&j.items.length){
    rows=j.items.map(line=>{
@@ -247,57 +246,27 @@ function printReceipt(id){
  const subtotal=Number(j.subtotal??rows.reduce((a,r)=>a+r.qty*r.price,0));
  const discount=Number(j.discount??0);
  const grandTotal=Number(j.revenue??Math.max(0,subtotal-discount));
- const warranty=j.warranty?.enabled?`<span class="warranty-days">Garansi ${Number(j.warranty.days||30)} hari</span><br><span class="warranty-note">${safe(j.warranty.note||'Sejak tanggal pengerjaan')}</span>`:'<span class="warranty-note">Tidak ada garansi</span>';
  const invoiceNo=j.invoiceNo||('ENZ-'+(j.date||today()).replaceAll('-','')+'-'+String(db.jobs.indexOf(j)+1).padStart(3,'0'));
- const w=window.open('','_blank');
- if(!w){alert('Izinkan pop-up di Chrome untuk mencetak nota.');return}
- w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rincian Biaya Pekerjaan AC - ${safe(c.name)}</title>
- <style>
- @page{size:A4 portrait;margin:12mm}
- *{box-sizing:border-box}
- html,body{margin:0;padding:0;background:#fff;color:#202a33;font-family:Arial,Helvetica,sans-serif}
- body{font-size:10.5pt;line-height:1.35}
- .receipt{width:100%;min-height:0;margin:0 auto;display:flex;flex-direction:column}
- .head{text-align:center;padding:0 0 12px;border-bottom:3px solid #24577c}
- .brand{font-size:25pt;font-weight:800;letter-spacing:.2px;color:#24577c}
- .tagline{font-size:11pt;color:#555;margin-top:2px}
- .contact{font-size:9.5pt;color:#555;line-height:1.4}
- h1{text-align:center;color:#24577c;font-size:17pt;margin:12px 0 14px}
- .customer-block{display:flex;justify-content:space-between;gap:12px;margin-bottom:15px;font-size:10.5pt}
- .customer{font-weight:700}.meta{text-align:right;color:#444;font-size:9.5pt}
- .caption{text-align:center;font-style:italic;color:#45657c;margin:0 0 7px;font-size:10.5pt}
- table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt}
- th{background:#e8f0f7;color:#111;padding:8px 6px;border:1px solid #b8c9d7;text-align:center;font-weight:700}
- td{padding:7px 6px;border:1px solid #cbd7e1;background:#f0f5fa;overflow-wrap:anywhere}
- td:nth-child(1),td:nth-child(3){text-align:center}
- td:nth-child(4),td:nth-child(5){text-align:right;white-space:nowrap}
- .totals{width:48%;margin:15px 0 16px auto;font-weight:700}
- .totals td{padding:8px 9px;color:#214766}
-  .totals tr:last-child td{background:#eaf2fc;color:#214766;font-size:11pt}
- .discount td{background:#fff;color:#a3332b}
- .payment{margin-top:4px;line-height:1.45;font-size:9.5pt}
- .payment b{display:block;color:#24577c;font-size:11pt;margin-bottom:3px}
-  .bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;padding-top:52px;gap:20px;font-size:9.5pt}
- .signature{line-height:1.45;transform:translateY(8px)}
- .warranty{text-align:right;max-width:55%;font-weight:400;color:#222;font-style:italic}
- .warranty .warranty-days{color:#c62828;font-style:normal;font-weight:700}
- .warranty .warranty-note{color:#222;font-style:italic;font-weight:400}
- .actions{text-align:center;margin:15px auto}.actions button{background:#24577c;color:white;border:0;border-radius:5px;padding:10px 18px;font-weight:700}
- @media screen{body{padding:18px;background:#edf2f7}.receipt{max-width:800px;min-height:1050px;background:white;padding:38px;box-shadow:0 2px 12px #0001}.actions{max-width:800px}}
- @media print{body{padding:0;background:#fff}.receipt{min-height:0;padding:0;box-shadow:none}.actions{display:none}}
- tr{break-inside:avoid;page-break-inside:avoid}
- </style></head><body><div class="receipt">
- <div class="head"><div class="brand">ENZIO OFFICIAL</div><div class="tagline">SERVICE &amp; INSTALASI • AC • LISTRIK</div><div class="contact">WhatsApp: 08981799966<br>Jl. Letjen TNI ZA Maulani RT.23 No.08 Sungai Nangka, Balikpapan Selatan</div></div>
- <div class="customer-block"><div><div class="customer">${safe(c.address)}</div><div>${safe(c.name)} · WA: ${safe(c.phone)}</div></div><div class="meta"><b>No. Nota: ${safe(invoiceNo)}</b><br>Tanggal: ${safe(dateFmt(j.date))}</div></div>
- <div class="caption">Rincian Biaya Pekerjaan</div>
- <table><thead><tr><th style="width:7%">NO</th><th style="width:39%">ITEM</th><th style="width:13%">QTY</th><th style="width:20%">HARGA SATUAN</th><th style="width:21%">TOTAL</th></tr></thead><tbody>
- ${rows.map((r,i)=>`<tr><td>${i+1}.</td><td>${safe(r.name)}</td><td>${r.qty} ${safe(r.unit)}</td><td>${rupiah(r.price)}</td><td>${rupiah(r.qty*r.price)}</td></tr>`).join('')}
- </tbody></table>
- <table class="totals"><tr><td>SUBTOTAL</td><td>${rupiah(subtotal)}</td></tr>${discount>0?`<tr class="discount"><td>DISKON${j.discountType==='percent'?` (${Number(j.discountValue||0)}%)`:''}</td><td>- ${rupiah(discount)}</td></tr>`:''}<tr><td>GRAND TOTAL</td><td>${rupiah(grandTotal)}</td></tr></table>
- <div class="payment"><b>Catatan Pembayaran</b>Transfer / Cash / QRIS<br>Pembayaran dapat dilakukan saat pengerjaan.<br>Terima kasih atas kepercayaan Anda.</div>
- <div class="bottom"><div class="signature"><b>ENZIO OFFICIAL</b><br>Service &amp; Instalasi</div><div class="warranty">${warranty}</div></div>
- </div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button></div></body></html>`);
- w.document.close();
+ const payload={
+   invoiceNo,
+   customerName:c.name||'-',
+   customerPhone:c.phone||'-',
+   customerAddress:c.address||'-',
+   dateLabel:dateFmt(j.date),
+   items:rows,
+   subtotal,
+   discount,
+   discountLabel:'DISKON'+(j.discountType==='percent'?' ('+Number(j.discountValue||0)+'%)':''),
+   grandTotal,
+   warrantyEnabled:!!j.warranty?.enabled,
+   warrantyDays:Number(j.warranty?.days||30),
+   warrantyNote:j.warranty?.enabled?(j.warranty.note||'Sejak tanggal pengerjaan'):'Tidak ada garansi'
+ };
+ if(window.EnzioPrint&&typeof EnzioPrint.postMessage==='function'){
+   EnzioPrint.postMessage(JSON.stringify(payload));
+ }else{
+   alert('Fitur PDF belum tersedia. Tutup dan buka kembali aplikasi, lalu coba lagi.');
+ }
 }
 function dayDifference(dateStr){
  const a=new Date(today()+'T00:00:00');const b=new Date(dateStr+'T00:00:00');
