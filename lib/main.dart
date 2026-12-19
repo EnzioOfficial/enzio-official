@@ -1,4 +1,8 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -118,8 +122,133 @@ class _AppWebViewState extends State<AppWebView> {
         if (mounted) setState(() => loading = false);
       }))
       ..addJavaScriptChannel('EnzioBridge', onMessageReceived: (_) async { await Supabase.instance.client.auth.signOut(); })
+      ..addJavaScriptChannel('EnzioPrint', onMessageReceived: (message) { _createAndPrintReceipt(message.message); })
       ..loadFlutterAsset('assets/enzio_app.html');
   }
+
+  Future<void> _createAndPrintReceipt(String raw) async {
+    try {
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      final rows = (data['items'] as List<dynamic>? ?? []).map((item) {
+        final row = Map<String, dynamic>.from(item as Map);
+        final qty = (row['qty'] as num?)?.toDouble() ?? 1;
+        final price = (row['price'] as num?)?.toDouble() ?? 0;
+        return <String, dynamic>{
+          'name': row['name']?.toString() ?? '-',
+          'qty': qty,
+          'unit': row['unit']?.toString() ?? 'unit',
+          'price': price,
+          'total': qty * price,
+        };
+      }).toList();
+      final doc = pw.Document();
+      final blue = PdfColor.fromHex('#24577C');
+      final pale = PdfColor.fromHex('#EAF2FC');
+      String money(dynamic value) {
+        final n = (value as num?)?.round() ?? 0;
+        final s = n.toString();
+        final out = StringBuffer();
+        for (var i = 0; i < s.length; i++) {
+          if (i > 0 && (s.length - i) % 3 == 0) out.write('.');
+          out.write(s[i]);
+        }
+        return 'Rp${out.toString()}';
+      }
+      doc.addPage(pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(34),
+        build: (context) => [
+          pw.Center(child: pw.Text('ENZIO OFFICIAL', style: pw.TextStyle(fontSize: 23, fontWeight: pw.FontWeight.bold, color: blue))),
+          pw.SizedBox(height: 3),
+          pw.Center(child: pw.Text('SERVICE & INSTALASI • AC', style: const pw.TextStyle(fontSize: 10))),
+          pw.Center(child: pw.Text('WhatsApp: 08981799966', style: const pw.TextStyle(fontSize: 9))),
+          pw.Center(child: pw.Text('Jl. Letjen TNI ZA Maulani RT.23 No.08 Sungai Nangka, Balikpapan Selatan', style: const pw.TextStyle(fontSize: 8))),
+          pw.SizedBox(height: 10),
+          pw.Container(height: 3, color: blue),
+          pw.SizedBox(height: 14),
+          pw.Center(child: pw.Text('RINCIAN BIAYA PEKERJAAN AC', style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold, color: blue))),
+          pw.SizedBox(height: 14),
+          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              pw.Text(data['customerAddress']?.toString() ?? '-', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+              pw.Text(data['customerName']?.toString() ?? '-'),
+              pw.Text('WA: ${data['customerPhone'] ?? '-'}'),
+            ])),
+            pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+              pw.Text('No. Nota: ${data['invoiceNo'] ?? '-'}', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+              pw.Text('Tanggal: ${data['dateLabel'] ?? '-'}'),
+            ]),
+          ]),
+          pw.SizedBox(height: 14),
+          pw.TableHelper.fromTextArray(
+            headers: ['NO', 'ITEM', 'QTY', 'HARGA SATUAN', 'TOTAL'],
+            data: rows.asMap().entries.map((entry) {
+              final r = entry.value;
+              return [
+                '${entry.key + 1}.',
+                r['name'].toString(),
+                '${r['qty']} ${r['unit']}',
+                money(r['price']),
+                money(r['total']),
+              ];
+            }).toList(),
+            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.black, fontSize: 8),
+            headerDecoration: pw.BoxDecoration(color: pale),
+            cellStyle: const pw.TextStyle(fontSize: 8),
+            cellAlignment: pw.Alignment.centerLeft,
+            cellAlignments: {
+              0: pw.Alignment.center,
+              2: pw.Alignment.center,
+              3: pw.Alignment.centerRight,
+              4: pw.Alignment.centerRight,
+            },
+            border: pw.TableBorder.all(color: PdfColor.fromHex('#C8D5E0'), width: .6),
+            cellPadding: const pw.EdgeInsets.all(7),
+          ),
+          pw.SizedBox(height: 12),
+          pw.Align(alignment: pw.Alignment.centerRight, child: pw.SizedBox(width: 250, child: pw.Column(children: [
+            _pdfTotalRow('SUBTOTAL', money(data['subtotal']), false, blue, pale),
+            if (((data['discount'] as num?)?.toDouble() ?? 0) > 0)
+              _pdfTotalRow(data['discountLabel']?.toString() ?? 'DISKON', '- ${money(data['discount'])}', false, blue, pale),
+            _pdfTotalRow('GRAND TOTAL', money(data['grandTotal']), true, blue, pale),
+          ]))),
+          pw.SizedBox(height: 18),
+          pw.Text('CATATAN PEMBAYARAN', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: blue, fontSize: 10)),
+          pw.Text('Transfer / Cash / QRIS\nPembayaran dapat dilakukan saat pengerjaan.\nTerima kasih atas kepercayaan Anda.', style: const pw.TextStyle(fontSize: 9)),
+          pw.SizedBox(height: 38),
+          pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+            pw.Text('ENZIO OFFICIAL\nService & Instalasi', style: const pw.TextStyle(fontSize: 9)),
+            pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+              if (data['warrantyEnabled'] == true)
+                pw.Text('Garansi ${data['warrantyDays'] ?? 30} hari', style: pw.TextStyle(color: PdfColors.red, fontWeight: pw.FontWeight.bold, fontSize: 9)),
+              pw.Text(data['warrantyNote']?.toString() ?? 'Tidak ada garansi', style: pw.TextStyle(fontSize: 8, fontStyle: pw.FontStyle.italic)),
+            ]),
+          ]),
+        ],
+      ));
+      await Printing.layoutPdf(
+        onLayout: (format) async => doc.save(),
+        name: 'Nota-Enzio-${data['invoiceNo'] ?? 'service'}.pdf',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal membuat PDF nota: $e')),
+      );
+    }
+  }
+
+  pw.Widget _pdfTotalRow(String label, String value, bool highlight, PdfColor blue, PdfColor pale) {
+    return pw.Container(
+      color: highlight ? pale : PdfColors.white,
+      padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
+        pw.Text(label, style: pw.TextStyle(fontSize: highlight ? 10 : 9, fontWeight: pw.FontWeight.bold, color: blue)),
+        pw.Text(value, style: pw.TextStyle(fontSize: highlight ? 10 : 9, fontWeight: pw.FontWeight.bold, color: blue)),
+      ]),
+    );
+  }
+
   String _js(String s) => "'${s.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', ' ')}'";
   Future<bool> handleBack() async { if (await controller.canGoBack()) { await controller.goBack(); return false; } return true; }
   @override Widget build(BuildContext context) => PopScope(canPop: false, onPopInvokedWithResult: (didPop, result) async { if (!didPop && await handleBack() && mounted) await Supabase.instance.client.auth.signOut(); }, child: Scaffold(body: SafeArea(child: Stack(children: [WebViewWidget(controller: controller), if (loading) const Center(child: CircularProgressIndicator())]))));
