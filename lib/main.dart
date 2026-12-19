@@ -65,7 +65,6 @@ class _LoginPageState extends State<LoginPage> {
       SizedBox(width: double.infinity, child: FilledButton(onPressed: busy ? null : login, child: Padding(padding: const EdgeInsets.all(12), child: busy ? const CircularProgressIndicator() : const Text('MASUK')))),
       const SizedBox(height: 10), const Text('Gunakan akun yang sudah dibuat di Supabase Auth.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.blueGrey)),
     ])))))));
-  }
 }
 
 class ProfileGate extends StatefulWidget { const ProfileGate({super.key}); @override State<ProfileGate> createState() => _ProfileGateState(); }
