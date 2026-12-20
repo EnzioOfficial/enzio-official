@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mainan Enzio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Arial',sans-serif;background:#fff4d6;color:#34405a;text-align:center}
+header{padding:18px 12px 8px}h1{font-size:27px;margin:3px;color:#ef7b55}p{margin:5px}
+main{padding:10px 14px 30px;max-width:620px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:15px}
+.tile{border:0;border-radius:22px;padding:18px 8px;min-height:125px;font-size:19px;font-weight:800;color:#34405a;box-shadow:0 4px 0 #00000012}
+.tile span{display:block;font-size:42px;margin-bottom:5px}
+.pink{background:#ffd8df}.blue{background:#cfeaff}.green{background:#d9f3cf}.yellow{background:#ffebaa}.purple{background:#e8dcff}.orange{background:#ffdfc2}
+.panel{background:white;border-radius:24px;padding:18px;margin-top:14px;box-shadow:0 4px 15px #00000010}
+.big{font-size:76px;margin:12px}.word{font-size:30px;font-weight:900;color:#ef7b55}
+button.action{border:0;border-radius:18px;background:#69b9a8;color:white;font-size:18px;font-weight:800;padding:13px 20px;margin:8px}
+.back{background:#718096!important}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.choice{font-size:25px;padding:16px;border:3px solid #e7edf2;border-radius:18px;background:#fff}
+.small{font-size:13px;color:#718096;margin-top:18px}
+</style></head><body>
+<header><div style="font-size:42px">🌈 🧸 ⭐</div><h1>Mainan Enzio</h1><p>Belajar sambil bermain!</p></header>
+<main id="app"><div class="grid">
+<button class="tile pink" onclick="openGame('hewan')"><span>🐘</span>Mengenal Hewan</button>
+<button class="tile blue" onclick="openGame('warna')"><span>🎨</span>Belajar Warna</button>
+<button class="tile green" onclick="openGame('angka')"><span>🔢</span>Angka 1–10</button>
+<button class="tile yellow" onclick="openGame('bentuk')"><span>🔺</span>Bentuk</button>
+<button class="tile purple" onclick="openGame('huruf')"><span>🔤</span>Huruf A–Z</button>
+<button class="tile orange" onclick="openGame('buah')"><span>🍎</span>Buah & Makanan</button>
+<button class="tile blue" onclick="openGame('tebak')"><span>🧠</span>Tebak Gambar</button>
+<button class="tile pink" onclick="openGame('hitung')"><span>⭐</span>Berhitung</button>
+</div><p class="small">Temani anak saat bermain. Aplikasi ini tidak memakai internet, iklan, atau login.</p></main>
+<script>
+const data={
+hewan:[['🐱','Kucing'],['🐶','Anjing'],['🐘','Gajah'],['🦆','Bebek'],['🐟','Ikan'],['🦋','Kupu-kupu'],['🐰','Kelinci'],['🦁','Singa']],
+warna:[['🟥','Merah'],['🟦','Biru'],['🟨','Kuning'],['🟩','Hijau'],['🟪','Ungu'],['🟧','Oranye']],
+angka:[['1️⃣','Satu'],['2️⃣','Dua'],['3️⃣','Tiga'],['4️⃣','Empat'],['5️⃣','Lima'],['6️⃣','Enam'],['7️⃣','Tujuh'],['8️⃣','Delapan'],['9️⃣','Sembilan'],['🔟','Sepuluh']],
+bentuk:[['⚪','Lingkaran'],['🟥','Persegi'],['🔺','Segitiga'],['⭐','Bintang'],['❤️','Hati'],['⬭','Oval']],
+huruf:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(x=>[x,x]),
+buah:[['🍎','Apel'],['🍌','Pisang'],['🍊','Jeruk'],['🍉','Semangka'],['🍇','Anggur'],['🥭','Mangga'],['🍓','Stroberi'],['🥕','Wortel']]
+};
+let current=[],idx=0;
+function say(t){if('speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.rate=.78;speechSynthesis.speak(u)}}
+function home(){if('speechSynthesis'in window)speechSynthesis.cancel();document.getElementById('app').innerHTML=document.querySelector('header').outerHTML+`<div class="grid">
+${[['🐘','Mengenal Hewan','hewan','pink'],['🎨','Belajar Warna','warna','blue'],['🔢','Angka 1–10','angka','green'],['🔺','Bentuk','bentuk','yellow'],['🔤','Huruf A–Z','huruf','purple'],['🍎','Buah & Makanan','buah','orange'],['🧠','Tebak Gambar','tebak','blue'],['⭐','Berhitung','hitung','pink']].map(a=>`<button class="tile ${a[3]}" onclick="openGame('${a[2]}')"><span>${a[0]}</span>${a[1]}</button>`).join('')}</div><p class="small">Temani anak saat bermain. Tanpa internet, iklan, atau login.</p>`}
+function openGame(type){if(type==='tebak'){quiz();return}if(type==='hitung'){countGame();return}current=data[type];idx=0;showCard(type)}
+function showCard(type){let item=current[idx%current.length];document.getElementById('app').innerHTML=`<div class="panel"><div style="font-weight:800">${type==='hewan'?'Mengenal Hewan':type==='warna'?'Belajar Warna':type==='angka'?'Angka':type==='bentuk'?'Bentuk':type==='huruf'?'Huruf':'Buah & Makanan'}</div><div class="big">${item[0]}</div><div class="word">${item[1]}</div><button class="action" onclick="say('${item[1]}')">🔊 Dengarkan</button><p>${idx+1} dari ${current.length}</p><button class="action back" onclick="home()">⌂ Beranda</button><button class="action" onclick="idx=(idx+1)%current.length;showCard('${type}')">Berikutnya ➜</button></div>`;say(item[1])}
+function quiz(){let pool=data.hewan.concat(data.buah);let answer=pool[Math.floor(Math.random()*pool.length)];let opts=[answer];while(opts.length<4){let x=pool[Math.floor(Math.random()*pool.length)];if(!opts.includes(x))opts.push(x)}opts.sort(()=>Math.random()-.5);document.getElementById('app').innerHTML=`<div class="panel"><h2>Yang mana ${answer[1]}?</h2><div class="choices">${opts.map(o=>`<button class="choice" onclick="check('${o[1]}','${answer[1]}')">${o[0]}</button>`).join('')}</div><p id="result" class="word"></p><button class="action back" onclick="home()">⌂ Beranda</button><button class="action" onclick="quiz()">Soal baru</button></div>`;say('Yang mana '+answer[1]+'?')}
+function check(a,b){let r=document.getElementById('result');r.textContent=a===b?'Hebat! Benar!':'Ayo coba lagi!';say(r.textContent)}
+function countGame(){let n=1+Math.floor(Math.random()*5);document.getElementById('app').innerHTML=`<div class="panel"><h2>Ada berapa bintang?</h2><div class="big">${'⭐'.repeat(n)}</div><div class="choices">${[1,2,3,4,5].map(x=>`<button class="choice" onclick="countCheck(${x},${n})">${x}</button>`).join('')}</div><p id="result" class="word"></p><button class="action back" onclick="home()">⌂ Beranda</button><button class="action" onclick="countGame()">Main lagi</button></div>`;say('Ada berapa bintang?')}
+function countCheck(a,b){let t=a===b?'Pintar! Betul!':'Coba hitung lagi';document.getElementById('result').textContent=t;say(t)}
+</script></body></html>
